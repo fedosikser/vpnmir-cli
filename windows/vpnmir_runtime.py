@@ -26,7 +26,7 @@ from typing import Any, Callable
 
 import vpnmir_core as core
 
-XRAY_WINDOWS_URL = "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-windows-64.zip"
+XRAY_WINDOWS_URL = "https://github.com/XTLS/Xray-core/releases/download/v26.3.27/Xray-windows-64.zip"
 TUN2SOCKS_WINDOWS_URL = "https://github.com/xjasonlyu/tun2socks/releases/latest/download/tun2socks-windows-amd64.zip"
 WINTUN_URL = "https://www.wintun.net/builds/wintun-0.14.1.zip"
 

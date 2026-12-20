@@ -11,7 +11,8 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BIN_DIR = ROOT / "bin"
 
-XRAY_URL = "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-windows-64.zip"
+XRAY_VERSION = "v26.3.27"
+XRAY_URL = f"https://github.com/XTLS/Xray-core/releases/download/{XRAY_VERSION}/Xray-windows-64.zip"
 TUN2SOCKS_URL = "https://github.com/xjasonlyu/tun2socks/releases/latest/download/tun2socks-windows-amd64.zip"
 WINTUN_URL = "https://www.wintun.net/builds/wintun-0.14.1.zip"
 
@@ -36,7 +37,13 @@ def extract_match(zip_bytes: bytes, predicate, dest_name: str) -> pathlib.Path:
 
 def main() -> int:
     BIN_DIR.mkdir(parents=True, exist_ok=True)
-    extract_match(download(XRAY_URL), lambda p: pathlib.PurePosixPath(p).name.lower() == "xray.exe", "xray.exe")
+    xray_zip = download(XRAY_URL)
+    extract_match(xray_zip, lambda p: pathlib.PurePosixPath(p).name.lower() == "xray.exe", "xray.exe")
+    for asset in ("geoip.dat", "geosite.dat"):
+        try:
+            extract_match(xray_zip, lambda p, a=asset: pathlib.PurePosixPath(p).name.lower() == a, asset)
+        except RuntimeError:
+            print(f"Optional asset {asset} not found in archive", flush=True)
     extract_match(
         download(TUN2SOCKS_URL),
         lambda p: pathlib.PurePosixPath(p).name.lower().startswith("tun2socks") and p.lower().endswith(".exe"),
