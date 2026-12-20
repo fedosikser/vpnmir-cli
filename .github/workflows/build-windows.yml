@@ -1,0 +1,47 @@
+name: Build Windows (--onedir)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, windows-port]
+    tags: ["v*"]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build --onedir bundle
+        run: pyinstaller --noconfirm vpnmir.spec
+
+      - name: Fetch Xray, tun2socks, and wintun.dll
+        run: python scripts/fetch_deps.py
+
+      - name: Package zip archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/vpnmir/bin | Out-Null
+          Copy-Item -Force bin/* dist/vpnmir/bin/
+          Copy-Item -Force README.md dist/vpnmir/README.md
+          Compress-Archive -Path dist/vpnmir -DestinationPath vpnmir-windows-x64.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vpnmir-windows-x64
+          path: windows/vpnmir-windows-x64.zip
